@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siyena Academy | Multi-Sheet System</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .main-container { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .nav-tabs .nav-link { font-weight: 600; color: #1a4b6d; border: none; margin-right: 5px; border-radius: 10px 10px 0 0; }
+        .nav-tabs .nav-link.active { background-color: #1a4b6d; color: white; }
+        .table thead { background-color: #1a4b6d; color: white; }
+        .admin-panel { background: #e9ecef; padding: 20px; border-radius: 15px; margin-bottom: 20px; display: none; }
+        .status-pass { color: #28a745; font-weight: bold; }
+        .status-fail { color: #dc3545; font-weight: bold; }
+        .badge-admin { background: #fac300; color: #000; font-size: 12px; padding: 5px 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container main-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="font-weight-bold text-primary mb-0"><i class="fas fa-database"></i> SIYENA MULTI-SHEET</h2>
+            <small class="text-muted">Academic Performance Management System</small>
+        </div>
+        <div>
+            <button class="btn btn-success mr-2" id="newSheetBtn" style="display:none;" onclick="createNewSheet()">
+                <i class="fas fa-plus"></i> NEW SHEET
+            </button>
+            <button class="btn btn-dark" onclick="checkAdmin()">
+                <i class="fas fa-user-shield"></i> Admin Login
+            </button>
+        </div>
+    </div>
+
+    <div id="adminForm" class="admin-panel shadow-sm">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="font-weight-bold mb-0">Update Student Marks</h5>
+            <span class="badge-admin">Editor: gisarasasvidu@gmail.com</span>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <select id="selectedStudent" class="form-control">
+                    <option value="">Select Student Name</option>
+                </select>
+            </div>
+            <div class="col-md-3 mb-2">
+                <input type="text" id="subject" class="form-control" placeholder="Subject Name">
+            </div>
+            <div class="col-md-2 mb-2">
+                <input type="number" id="mark" class="form-control" placeholder="Marks">
+            </div>
+            <div class="col-md-3 mb-2">
+                <button class="btn btn-primary btn-block" onclick="updateMarks()">SAVE UPDATE</button>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs" id="sheetTabs" role="tablist"></ul>
+
+    <div class="tab-content mt-3" id="sheetTabContent">
+        <div class="text-center p-5">
+            <i class="fas fa-folder-open fa-3x text-light mb-3"></i>
+            <p class="text-muted">No sheets found. Admin: Create a "New Sheet" to start.</p>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+    // Firebase Configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyB3AvWK-fRdFKB148usJOaewh35vWeqdxI",
+        authDomain: "siyena-academy-14048.firebaseapp.com",
+        projectId: "siyena-academy-14048",
+        storageBucket: "siyena-academy-14048.firebasestorage.app",
+        messagingSenderId: "526608715280",
+        appId: "1:526608715280:web:bf1e7d103dc977e7190495",
+        databaseURL: "https://siyena-academy-14048-default-rtdb.firebaseio.com"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ශිෂ්‍ය නාම ලේඛනය (Names 50)
+    const students = [
+        "LIYAPALA MENDIS", "MANUKA DEWSITH", "RASHELI PABHODA", "MAYUKA DASAMTH", "MAYICAL JAYASANTE", 
+        "NETHULI SAKITHMA", "SAVITHRI MONA", "PANUGA CHAWSATH", "PAHANDI MAYOPA", "INDUWARI THEWANI", 
+        "INDUWAN THEWANI", "THARANGA PABAYA", "GULIYAK", "MASSAK", "RIJUWAK", "MALAYAK", "WADAYAK", 
+        "PABAYAK", "DOLI BOLI", "DOLI AMANDI", "THARUKA DAMSATH", "BOLI AMANDI", "KASUNI UMESHA", 
+        "PABASARANI DEWM", "PABASARA DEWMIN", "NETHSARA JAYALATH", "METHUKI AKARSHA", "PABHODA GIHANI", 
+        "MINUWAN DEWHAR", "MADHURA NIMASAD", "DINUSHA METHSARA", "MALMI AMAYA", "PABHODA VISHMI", 
+        "NETHMI KAVEESHA", "KASUN GANEWATTA", "NAVIN PABASARA", "KASTURI PERERA", "UMAYA PABSARA", 
+        "SITHUKA IMAL", "DIWUL IMSARA", "THINAYA MENUKI", "SAHELI HIRUNDIKA", "AHINSA SANUHARI", 
+        "SANJANA RUBERU", "GAVINDU NIMESH", "SADEESHA AKITHMI", "NIPUN THEJAN", "DILUNA DAMSATH", 
+        "DANUPA NIMETH", "DINULI DILSHARA"
+    ];
+
+    let currentActiveSheet = "";
+
+    function checkAdmin() {
+        let email = prompt("Enter Authorized Gmail:");
+        if (email === "gisarasasvidu@gmail.com") {
+            document.getElementById('adminForm').style.display = "block";
+            document.getElementById('newSheetBtn').style.display = "inline-block";
+            alert("Admin Access Granted!");
+        } else {
+            alert("Viewing Mode Only.");
+        }
+    }
+
+    function createNewSheet() {
+        let sheetName = prompt("Enter Name for the New Sheet (e.g. First Term):");
+        if (sheetName) {
+            let sheetId = "sheet_" + Date.now();
+            db.ref('multi_sheets/' + sheetId + '/info').set({ name: sheetName });
+            
+            // Adding all 50 students automatically
+            students.forEach(name => {
+                db.ref('multi_sheets/' + sheetId + '/data').push({
+                    name: name,
+                    subject: "Not Set",
+                    marks: 0
+                });
+            });
+            alert("Sheet '" + sheetName + "' created with 50 students!");
+        }
+    }
+
+    // Realtime listener for UI updates
+    db.ref('multi_sheets').on('value', (snapshot) => {
+        const tabs = document.getElementById('sheetTabs');
+        const content = document.getElementById('sheetTabContent');
+        
+        if(!snapshot.exists()) return;
+
+        tabs.innerHTML = "";
+        content.innerHTML = "";
+
+        snapshot.forEach((sheetSnap) => {
+            let sheetId = sheetSnap.key;
+            let sheetName = sheetSnap.val().info.name;
+            
+            // Tab Link
+            tabs.innerHTML += `
+                <li class="nav-item">
+                    <a class="nav-link" id="${sheetId}-tab" data-toggle="tab" href="#${sheetId}" 
+                       onclick="currentActiveSheet='${sheetId}'; loadUpdateList('${sheetId}')">
+                       ${sheetName}
+                    </a>
+                </li>`;
+
+            // Table Content
+            let tableHtml = `
+                <div class="tab-pane fade" id="${sheetId}">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover text-center bg-white">
+                            <thead>
+                                <tr>
+                                    <th width="5%">#</th>
+                                    <th width="40%">Student Name</th>
+                                    <th width="20%">Subject</th>
+                                    <th width="15%">Marks</th>
+                                    <th width="20%">Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+            
+            let i = 1;
+            sheetSnap.child('data').forEach((child) => {
+                let d = child.val();
+                let statusCls = d.marks >= 40 ? "status-pass" : "status-fail";
+                let statusTxt = d.marks >= 40 ? "PASS" : "FAIL";
+                
+                tableHtml += `
+                    <tr>
+                        <td>${i++}</td>
+                        <td class="text-left font-weight-bold">${d.name}</td>
+                        <td>${d.subject}</td>
+                        <td class="text-primary font-weight-bold">${d.marks}</td>
+                        <td class="${statusCls}">${statusTxt}</td>
+                    </tr>`;
+            });
+
+            tableHtml += `</tbody></table></div></div>`;
+            content.innerHTML += tableHtml;
+        });
+    });
+
+    function loadUpdateList(sheetId) {
+        const select = document.getElementById('selectedStudent');
+        db.ref('multi_sheets/' + sheetId + '/data').once('value', (snapshot) => {
+            select.innerHTML = '<option value="">Select Student Name</option>';
+            snapshot.forEach((child) => {
+                select.innerHTML += `<option value="${child.key}">${child.val().name}</option>`;
+            });
+        });
+    }
+
+    function updateMarks() {
+        const studentKey = document.getElementById('selectedStudent').value;
+        const sub = document.getElementById('subject').value;
+        const mark = document.getElementById('mark').value;
+
+        if (currentActiveSheet && studentKey && sub && mark) {
+            db.ref('multi_sheets/' + currentActiveSheet + '/data/' + studentKey).update({
+                subject: sub,
+                marks: parseInt(mark)
+            }).then(() => {
+                alert("Data Updated Successfully!");
+            });
+        } else {
+            alert("Select a student and fill all fields!");
+        }
+    }
+</script>
+ <footer class="mega-footer">
+            <div class="container pb-5 text-center">
+                <img src="SIYENA ACCADEMY LOGO ICON.png">
+                <h3 class="text-warning font-weight-bold mb-4">Siyena Academy</h1>
+                <p class="footer-text mb-4">
+1. The Genesis of Siyena Academy
+In an era defined by rapid technological shifts and the digital revolution, the traditional landscape of education is undergoing a profound transformation. Siyena Academy was founded on a singular, powerful premise: that education should not be confined to the four walls of a classroom, nor should it be limited by the pages of a textbook.
+
+Established in 2026, Siyena Academy has emerged as a beacon of modern learning in Sri Lanka. We represent the perfect synergy between academic rigor and technological innovation. Our journey began with a mission to empower the next generation of scientists, mathematicians, and digital innovators by providing them with tools that reflect the world they will eventually lead.
+
+2. Our Vision: Beyond the Horizon
+"To cultivate a generation of globally competitive, technologically fluent, and analytically driven leaders."
+
+At Siyena Academy, we don't just prepare students for exams; we prepare them for life. Our vision is to bridge the gap between local curricula and global standards. We envision a future where every Sri Lankan student, regardless of their location, has access to "Ultra-Premium" educational resources that were once reserved only for the elite. We are not just building a tuition center; we are building an ecosystem of excellence.
+
+3. Our Mission: The Digital Blueprint
+Our mission is multifaceted. We strive to:
+
+Demystify Science and Mathematics: By using interactive digital tools, we make complex concepts in Physics, Chemistry, and Algebra intuitive and engaging.
+
+Promote Digital Literacy: Every student at Siyena Academy interacts with a world-class Learning Management System (LMS), preparing them for a future dominated by software and data.
+
+Ensure Data-Driven Success: We believe that "what gets measured, gets improved." Our mission is to provide students and parents with real-time data on performance to ensure continuous growth.
+
+4. The Siyena LMS: An Ultra-Premium Experience
+The heart of Siyena Academy is our custom-built Learning Management System (LMS). Developed with precision by Gisara Sasvidu, this platform is designed to offer a seamless, high-performance experience that rivals global educational platforms.
+
+A. The Real-Time Student Marks Portal
+Gone are the days of waiting weeks for test results. At Siyena Academy, transparency is key. Our portal allows students to view their Unit Test and Term Test results instantly. This immediate feedback loop allows students to identify their weaknesses and rectify them before the next session.
+
+B. Comprehensive Attendance Tracking
+Consistency is the foundation of mastery. Our digital attendance system monitors every student’s presence. Parents receive updates, ensuring a secure and disciplined environment for learning. This data is also used to correlate attendance with performance, providing a holistic view of the student's journey.
+
+C. Financial Transparency & Fees Management
+We believe in a hassle-free administrative experience. Our secure backend allows parents to track monthly class fees, view payment histories, and manage pending dues with total transparency.
+
+5. Specialized Curriculum: From Foundation to Mastery
+Siyena Academy provides a structured academic path for students from Grade 06 to Grade 11 (O/L).
+
+Grade 06 - 07 (The Foundation): We focus on sparking curiosity. At this level, Science is about exploration, and Mathematics is about logic.
+
+Grade 08 (The Transition): This is a critical year. We provide a high-level reporting suite for Grade 08 Mathematics, including detailed performance analysis across various topics like Geometry and Statistics.
+
+Grade 09 - 10 (Skill Building): We intensify the focus on problem-solving and critical thinking, preparing students for the rigors of the O/L syllabus.
+
+Grade 11 (O/L Excellence): Our "Exam Command Center" approach ensures that students are not just studying, but are strategically preparing to secure "A" passes through past paper analysis and time-management training.
+
+6. Our Educational Philosophy: The Three Pillars
+Our teaching methodology is built upon three core pillars:
+
+Conceptual Clarity: We do not encourage rote memorization. We want students to understand the "Why" behind every scientific law and the "How" behind every mathematical formula.
+
+Technological Integration: Whether it is using Firebase for cloud storage of tutorials or using JavaScript-based interactive tools for learning, technology is baked into our DNA.
+
+Student-Centric Feedback: We actively listen to our community. The "Student Feedback" section of our platform is a vital organ that helps us refine our teaching methods every single month.
+
+7. Technical Prowess: Built for the Future
+The Siyena Academy web platform is a testament to modern engineering.
+
+Speed & Efficiency: Optimized for fast loading even on standard connections.
+
+Security: Utilizing Firebase and secure authentication to protect student data.
+
+Responsive Design: Accessible on laptops, tablets, and smartphones, ensuring that the classroom is always in your pocket.
+
+8. Leadership and Development
+Siyena Academy is driven by the technical vision of Gisara Sasvidu, an administrator and developer committed to excellence. By combining pedagogical expertise with full-stack development skills, Gisara has created a platform that is not only functional but also inspirational for young coders and students alike.
+
+9. Join the Siyena Revolution
+Siyena Academy is more than an institution; it is a movement. It is for the dreamers, the thinkers, and the achievers. We invite you to be a part of this journey. Whether you are a student looking to ace your exams or a parent looking for the best digital support for your child, Siyena Academy is your ultimate destination.
+
+"Siyena Academy: Empowering Minds, Digitizing Futures."
+
+Copyright © 2026 Siyena Academy. All Rights Reserved.
+Designed and Developed by Gisara Sasvidu.
+                </p>
+                <div class="mb-4">
+                    <a href="#" class="text-white mx-3"><i class="fab fa-facebook fa-2x"></i></a>
+                    <a href="#" class="text-white mx-3"><i class="fab fa-youtube fa-2x"></i></a>
+                    <a href="#" class="text-white mx-3"><i class="fab fa-whatsapp fa-2x"></i></a>
+		 <a href="#" class="text-white mx-3"><i class="fab fa-instagram fa-2x"></i></a>
+		 <a href="#" class="text-white mx-3"><i class="fab fa-tiktok fa-2x"></i></a>
+		 <a href="#" class="text-white mx-3"><i class="fab fa-twitter fa-2x"></i></a>
+                </div>
+                <p class="font-weight-bold" style="color: var(--siyena-yellow);">Designed and Developed by Gisara Sasvidu</p>
+            </div>
+            
+            <div class="bottom-bar text-center">
+                <div class="container">
+                    <p class="mb-0">Copyright &copy; 2026 <b>Siyena Academy</b>. All Rights Reserved. Empowering Minds, Digitizing Futures.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

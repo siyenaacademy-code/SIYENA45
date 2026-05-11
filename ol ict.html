@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siyena ICT Academy | O/L Master Portal</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <style>
+        :root {
+            --ict-dark: #0f172a;
+            --ict-accent: #06b6d4;
+            --theory: #8b5cf6;
+            --practical: #10b981;
+            --logic: #f43f5e;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background-color: #f1f5f9; margin: 0; }
+        
+        /* ICT Style Header */
+        header {
+            background: linear-gradient(135deg, var(--ict-dark) 0%, #1e293b 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--ict-accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '</>';
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 5rem;
+            opacity: 0.1;
+            color: var(--ict-accent);
+        }
+
+        .container { max-width: 1200px; margin: -50px auto 50px; padding: 20px; }
+
+        /* ICT Lesson Cards */
+        .ict-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            border: none;
+        }
+
+        .card:hover { transform: translateY(-10px); }
+        .card img { width: 100%; height: 200px; object-fit: cover; background: #eee; }
+        .card-body { padding: 25px; }
+
+        /* Admin/Upload Section */
+        .admin-box {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+            display: none;
+            border: 2px solid var(--ict-accent);
+        }
+
+        /* Video Section */
+        .video-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        video { width: 100%; border-bottom: 4px solid var(--ict-accent); background: #000; height: 220px; }
+
+        .progress { display: none; height: 12px; border-radius: 10px; margin: 15px 0; }
+        
+        .ict-badge { font-size: 0.8rem; padding: 5px 12px; border-radius: 50px; color: white; margin-bottom: 10px; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 class="font-weight-bold"><i class="fas fa-laptop-code"></i> SIYENA ICT ACADEMY</h1>
+    <p>Mastering Information & Communication Technology</p>
+</header>
+
+<div class="container">
+    
+    <div class="ict-grid">
+        <div class="card">
+            <img src="https://images.pexels.com/photos/2599244/pexels-photo-2599244.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Hardware">
+            <div class="card-body">
+                <span class="ict-badge" style="background: var(--theory);">Grade 10 - 11</span>
+                <h4 style="color: var(--theory); font-weight: bold;"><i class="fas fa-memory"></i> Hardware & Theory</h4>
+                <p>Learn about Computer Architecture, Operating Systems, and Data Representation (Binary/Hex).</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="https://images.pexels.com/photos/11035380/pexels-photo-11035380.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Web Dev">
+            <div class="card-body">
+                <span class="ict-badge" style="background: var(--practical);">Practical</span>
+                <h4 style="color: var(--practical); font-weight: bold;"><i class="fas fa-code"></i> Web & Programming</h4>
+                <p>Master HTML tags, CSS styling, and Pascal programming logic for your O/L practical exam.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <img src="https://images.pexels.com/photos/355948/pexels-photo-355948.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Logic Gates">
+            <div class="card-body">
+                <span class="ict-badge" style="background: var(--logic);">High Weightage</span>
+                <h4 style="color: var(--logic); font-weight: bold;"><i class="fas fa-microchip"></i> Logic Gates & Flowcharts</h4>
+                <p>Understand AND, OR, NOT gates and how to design algorithms using proper Flowchart symbols.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-right mb-4">
+        <button class="btn btn-info shadow-sm font-weight-bold" onclick="adminLogin()">
+            <i class="fas fa-upload"></i> Upload ICT Lesson
+        </button>
+    </div>
+
+    <div id="adminPanel" class="admin-box">
+        <h5 class="font-weight-bold text-dark mb-3"><i class="fas fa-plus-square"></i> Upload MP4 ICT Lesson</h5>
+        <div class="row">
+            <div class="col-md-5 mb-2">
+                <input type="text" id="videoTitle" class="form-control" placeholder="Video Lesson Title">
+            </div>
+            <div class="col-md-5 mb-2">
+                <input type="file" id="videoFile" class="form-control-file" accept="video/*">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-info btn-block font-weight-bold" onclick="uploadVideo()">UPLOAD</button>
+            </div>
+        </div>
+        <div class="progress" id="pBox">
+            <div id="pBar" class="progress-bar progress-bar-striped progress-bar-animated bg-info" style="width: 0%"></div>
+        </div>
+        <p id="statusMsg" class="mt-2 text-muted small"></p>
+    </div>
+
+    <h3 class="font-weight-bold text-dark mb-4"><i class="fas fa-film text-info"></i> ICT Video Tutorials</h3>
+    <div class="row" id="videoGrid">
+        </div>
+
+</div>
+
+<footer class="bg-dark text-white text-center py-5">
+    <p class="mb-0">Siyena Academy | ICT Department - Grade 10 & 11</p>
+    <small class="opacity-50">Designed by Gisara Sasvidu</small>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyB3AvWK-fRdFKB148usJOaewh35vWeqdxI",
+        authDomain: "siyena-academy-14048.firebaseapp.com",
+        projectId: "siyena-academy-14048",
+        storageBucket: "siyena-academy-14048.appspot.com",
+        databaseURL: "https://siyena-academy-14048-default-rtdb.firebaseio.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+
+    const db = firebase.database();
+    const storage = firebase.storage();
+
+    function adminLogin() {
+        let pass = prompt("ICT Portal Admin Password:");
+        if(pass === "siyena1234") {
+            document.getElementById('adminPanel').style.display = "block";
+            alert("Admin Access Granted!");
+        }
+    }
+
+    function uploadVideo() {
+        const file = document.getElementById('videoFile').files[0];
+        const title = document.getElementById('videoTitle').value;
+        const pBox = document.getElementById('pBox');
+        const pBar = document.getElementById('pBar');
+        const status = document.getElementById('statusMsg');
+
+        if (!file || !title) return alert("Please provide title and video file.");
+
+        pBox.style.display = "flex";
+        const ref = storage.ref('ict_lessons/' + Date.now() + "_" + file.name);
+        const task = ref.put(file);
+
+        task.on('state_changed', 
+            (snap) => {
+                let per = (snap.bytesTransferred / snap.totalBytes) * 100;
+                pBar.style.width = per + "%";
+                status.innerText = "Uploading Lesson: " + Math.round(per) + "%";
+            }, 
+            (err) => { alert("Error: " + err.message); }, 
+            () => {
+                task.snapshot.ref.getDownloadURL().then((url) => {
+                    db.ref('ict_multimedia').push({ title: title, url: url });
+                    status.innerText = "ICT Lesson Uploaded Successfully!";
+                    document.getElementById('videoTitle').value = "";
+                    pBox.style.display = "none";
+                });
+            }
+        );
+    }
+
+    // Real-time Video Gallery
+    db.ref('ict_multimedia').on('value', (snap) => {
+        const grid = document.getElementById('videoGrid');
+        grid.innerHTML = "";
+        snap.forEach((child) => {
+            let v = child.val();
+            grid.innerHTML += `
+                <div class="col-md-4 mb-4">
+                    <div class="video-card">
+                        <video controls>
+                            <source src="${v.url}" type="video/mp4">
+                        </video>
+                        <div class="p-3">
+                            <h6 class="font-weight-bold text-dark mb-0">${v.title}</h6>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    });
+</script>
+ <footer class="mega-footer">
+            <div class="container pb-5 text-center">
+                <img src="SIYENA ACCADEMY LOGO ICON.png">
+                <h3 class="text-warning font-weight-bold mb-4">Siyena Academy</h1>
+                <p class="footer-text mb-4">
+<B>1. The Genesis of Siyena Academy
+In an era defined by rapid technological shifts and the digital revolution, the traditional landscape of education is undergoing a profound transformation. Siyena Academy was founded on a singular, powerful premise: that education should not be confined to the four walls of a classroom, nor should it be limited by the pages of a textbook.</br> 
+
+Established in 2026, Siyena Academy has emerged as a beacon of modern learning in Sri Lanka. We represent the perfect synergy between academic rigor and technological innovation. Our journey began with a mission to empower the next generation of scientists, mathematicians, and digital innovators by providing them with tools that reflect the world they will eventually lead.</br>
+
+2. Our Vision: Beyond the Horizon
+"To cultivate a generation of globally competitive, technologically fluent, and analytically driven leaders."</br>
+
+At Siyena Academy, we don't just prepare students for exams; we prepare them for life. Our vision is to bridge the gap between local curricula and global standards. We envision a future where every Sri Lankan student, regardless of their location, has access to "Ultra-Premium" educational resources that were once reserved only for the elite. We are not just building a tuition center; we are building an ecosystem of excellence.</br>
+
+3. Our Mission: The Digital Blueprint</br>
+Our mission is multifaceted. We strive to:</br>
+
+Demystify Science and Mathematics: By using interactive digital tools, we make complex concepts in Physics, Chemistry, and Algebra intuitive and engaging.</br>
+
+Promote Digital Literacy: Every student at Siyena Academy interacts with a world-class Learning Management System (LMS), preparing them for a future dominated by software and data.</br>
+
+Ensure Data-Driven Success: We believe that "what gets measured, gets improved." Our mission is to provide students and parents with real-time data on performance to ensure continuous growth.</br>
+
+4. The Siyena LMS: An Ultra-Premium Experience</br>
+The heart of Siyena Academy is our custom-built Learning Management System (LMS). Developed with precision by Gisara Sasvidu, this platform is designed to offer a seamless, high-performance experience that rivals global educational platforms.</br>
+
+A. The Real-Time Student Marks Portal</br>
+Gone are the days of waiting weeks for test results. At Siyena Academy, transparency is key. Our portal allows students to view their Unit Test and Term Test results instantly. This immediate feedback loop allows students to identify their weaknesses and rectify them before the next session.</br>
+
+B. Comprehensive Attendance Tracking</br>
+Consistency is the foundation of mastery. Our digital attendance system monitors every student’s presence. Parents receive updates, ensuring a secure and disciplined environment for learning. This data is also used to correlate attendance with performance, providing a holistic view of the student's journey.</br>
+
+C. Financial Transparency & Fees Management
+We believe in a hassle-free administrative experience. Our secure backend allows parents to track monthly class fees, view payment histories, and manage pending dues with total transparency.
+
+5. Specialized Curriculum: From Foundation to Mastery</br>
+Siyena Academy provides a structured academic path for students from Grade 06 to Grade 11 (O/L).</br>
+
+Grade 06 - 07 (The Foundation): We focus on sparking curiosity. At this level, Science is about exploration, and Mathematics is about logic.</br>
+
+Grade 08 (The Transition): This is a critical year. We provide a high-level reporting suite for Grade 08 Mathematics, including detailed performance analysis across various topics like Geometry and Statistics.</br>
+
+Grade 09 - 10 (Skill Building): We intensify the focus on problem-solving and critical thinking, preparing students for the rigors of the O/L syllabus.</br>
+
+Grade 11 (O/L Excellence): Our "Exam Command Center" approach ensures that students are not just studying, but are strategically preparing to secure "A" passes through past paper analysis and time-management training.</br>
+
+6. Our Educational Philosophy: The Three Pillars</br>
+Our teaching methodology is built upon three core pillars:</br>
+
+Conceptual Clarity: We do not encourage rote memorization. We want students to understand the "Why" behind every scientific law and the "How" behind every mathematical formula.</br>
+
+Technological Integration: Whether it is using Firebase for cloud storage of tutorials or using JavaScript-based interactive tools for learning, technology is baked into our DNA.</br>
+
+Student-Centric Feedback: We actively listen to our community. The "Student Feedback" section of our platform is a vital organ that helps us refine our teaching methods every single month.</br>
+
+7. Technical Prowess: Built for the Future</br>
+The Siyena Academy web platform is a testament to modern engineering.</br>
+
+Speed & Efficiency: Optimized for fast loading even on standard connections.</br>
+
+Security: Utilizing Firebase and secure authentication to protect student data.</br>
+
+Responsive Design: Accessible on laptops, tablets, and smartphones, ensuring that the classroom is always in your pocket.</br>
+
+8. Leadership and Development</br>
+Siyena Academy is driven by the technical vision of Gisara Sasvidu, an administrator and developer committed to excellence. By combining pedagogical expertise with full-stack development skills, Gisara has created a platform that is not only functional but also inspirational for young coders and students alike. </br>
+
+9. Join the Siyena Revolution</br>
+Siyena Academy is more than an institution; it is a movement. It is for the dreamers, the thinkers, and the achievers. We invite you to be a part of this journey. </br>Whether you are a student looking to ace your exams or a parent looking for the best digital support for your child, Siyena Academy is your ultimate destination.</br>
+
+"Siyena Academy: Empowering Minds, Digitizing Futures."</br></B> 
+
+<I>Copyright © 2026 Siyena Academy. All Rights Reserved.
+Designed and Developed by Gisara Sasvidu.</I>
+                </p>
+
+
+</body>
+</html>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siyena Academy | A/L ICT Advanced Portal</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        :root {
+            --al-dark: #020617;
+            --al-accent: #38bdf8;
+            --al-card: #0f172a;
+            --neon-blue: #00f3ff;
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--al-dark); 
+            color: #e2e8f0; 
+            overflow-x: hidden; 
+        }
+
+        /* Electric Glow Animation */
+        @keyframes electric-glow {
+            0% { box-shadow: 0 0 5px var(--al-accent); }
+            50% { box-shadow: 0 0 20px var(--al-accent), 0 0 30px #0ea5e9; }
+            100% { box-shadow: 0 0 5px var(--al-accent); }
+        }
+
+        .navbar { 
+            background: rgba(15, 23, 42, 0.95); 
+            backdrop-filter: blur(10px); 
+            border-bottom: 2px solid var(--al-accent); 
+        }
+
+        .al-hero {
+            padding: 100px 0 60px;
+            background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.1), transparent);
+            text-align: center;
+        }
+
+        .al-hero h1 { font-size: 3.5rem; font-weight: 900; color: #fff; text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+
+        /* Electric Pills */
+        .topic-pill {
+            background: rgba(56, 189, 248, 0.05);
+            border: 1px solid var(--al-accent);
+            padding: 10px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 8px;
+            font-family: 'Fira Code', monospace;
+            cursor: pointer;
+            transition: 0.4s;
+            color: var(--al-accent);
+        }
+
+        .topic-pill:hover {
+            animation: electric-glow 0.8s infinite;
+            transform: translateY(-5px) scale(1.05);
+            background: var(--al-accent);
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Screen Flash Effect */
+        .electric-flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transition: 0.1s;
+        }
+
+        /* Admin Portal */
+        .admin-section {
+            background: #1e293b;
+            border: 2px dashed var(--al-accent);
+            border-radius: 20px;
+            padding: 30px;
+            display: none;
+            margin-bottom: 40px;
+        }
+
+        /* Video Card Grid */
+        .video-card {
+            background: var(--al-card);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: 0.4s;
+            border: 1px solid rgba(56, 189, 248, 0.1);
+        }
+        .video-card:hover { 
+            border-color: var(--al-accent);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+        
+        video { width: 100%; height: 200px; background: #000; border-bottom: 3px solid var(--al-accent); }
+        .video-title { padding: 15px; font-weight: 500; text-align: center; color: #fff; }
+
+        footer { background: #020617; border-top: 1px solid rgba(56, 189, 248, 0.2); padding: 40px 0; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="flash" class="electric-flash"></div>
+
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand text-info font-weight-bold" href="index.html">
+                <i class="fas fa-bolt"></i> SIYENA AL ICT
+            </a>
+            <button class="btn btn-outline-info btn-sm ml-auto" onclick="adminAuth()">
+                <i class="fas fa-lock"></i> Staff Only
+            </button>
+        </div>
+    </nav>
+
+    <header class="al-hero">
+        <div class="container">
+            <h1 class="animate__animated animate__fadeInDown">ADVANCED LEVEL ICT</h1>
+            <p class="text-info font-weight-bold" style="font-family: 'Fira Code';">>> ACCESSING CORE MULTIMEDIA MODULES...</p>
+            <div class="mt-5">
+                <span class="topic-pill" onclick="openElectricTab('python')">Python Programming</span>
+                <span class="topic-pill" onclick="openElectricTab('networking')">Data Communication</span>
+                <span class="topic-pill" onclick="openElectricTab('database')">SQL Databases</span>
+                <span class="topic-pill" onclick="openElectricTab('iot')">IoT & Electronics</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mb-5">
+        
+        <div id="adminPanel" class="admin-section animate__animated animate__zoomIn">
+            <h5 class="text-white mb-3"><i class="fas fa-code-branch"></i> Upload A/L Multimedia Content</h5>
+            <div class="row">
+                <div class="col-md-5 mb-2">
+                    <input type="text" id="vName" class="form-control bg-dark text-white border-0" placeholder="Lesson Name">
+                </div>
+                <div class="col-md-5 mb-2">
+                    <input type="file" id="vFile" class="form-control-file text-white" accept="video/*">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-info btn-block font-weight-bold" onclick="uploadALVideo()">UPLOAD</button>
+                </div>
+            </div>
+            <div class="progress mt-3" style="display:none; height:8px;" id="pContainer">
+                <div id="pBar" class="progress-bar bg-info progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <h3 class="mb-4 text-white font-weight-bold"><i class="fas fa-terminal text-info"></i> SYSTEM_RESOURCES: VIDEOS</h3>
+        <div class="row" id="videoGrid">
+            </div>
+    </div>
+
+    <footer>
+        <p class="mb-0 text-muted">Siyena Academy | Advanced Level ICT Department</p>
+        <small class="text-info">Designed by Gisara Sasvidu &copy; 2026</small>
+    </footer>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyB3AvWK-fRdFKB148usJOaewh35vWeqdxI",
+            authDomain: "siyena-academy-14048.firebaseapp.com",
+            projectId: "siyena-academy-14048",
+            storageBucket: "siyena-academy-14048.appspot.com",
+            databaseURL: "https://siyena-academy-14048-default-rtdb.firebaseio.com"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const storage = firebase.storage();
+
+        function adminAuth() {
+            if(prompt("System Admin Key:") === "123") {
+                document.getElementById('adminPanel').style.display = "block";
+            }
+        }
+
+        // Electric Tab Function
+        function openElectricTab(subject) {
+            const flash = document.getElementById('flash');
+            flash.style.opacity = '0.6';
+            setTimeout(() => flash.style.opacity = '0', 150);
+
+            const newWindow = window.open("", "_blank");
+            
+            let displayData = {
+                title: subject.toUpperCase(),
+                desc: "Initializing " + subject + " advanced learning environment...",
+                accent: "#38bdf8"
+            };
+
+            newWindow.document.write(`
+                <html>
+                <head>
+                    <title>SIYENA | ${displayData.title}</title>
+                    <style>
+                        body { background: #020617; color: ${displayData.accent}; font-family: 'Fira Code', monospace; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
+                        h1 { font-size: 5rem; text-shadow: 0 0 30px ${displayData.accent}; letter-spacing: 5px; }
+                        p { font-size: 1.2rem; opacity: 0.8; }
+                        .electric-line { width: 0; height: 4px; background: ${displayData.accent}; margin: 20px auto; box-shadow: 0 0 15px ${displayData.accent}; animation: draw 2s forwards; }
+                        @keyframes draw { to { width: 80%; } }
+                    </style>
+                </head>
+                <body>
+                    <div>
+                        <h1>${displayData.title}</h1>
+                        <div class="electric-line"></div>
+                        <p>> ${displayData.desc}</p>
+                    </div>
+                </body>
+                </html>
+            `);
+        }
+
+        // Firebase Upload
+        function uploadALVideo() {
+            const file = document.getElementById('vFile').files[0];
+            const title = document.getElementById('vName').value;
+            const pC = document.getElementById('pContainer');
+            const pB = document.getElementById('pBar');
+
+            if(!file || !title) return alert("System Error: Inputs missing.");
+
+            pC.style.display = "block";
+            const ref = storage.ref('al_vids/' + Date.now() + "_" + file.name);
+            const task = ref.put(file);
+
+            task.on('state_changed', 
+                (s) => { pB.style.width = (s.bytesTransferred / s.totalBytes) * 100 + "%"; },
+                (e) => alert(e.message),
+                () => {
+                    task.snapshot.ref.getDownloadURL().then((url) => {
+                        db.ref('al_resources').push({ title: title, url: url });
+                        alert("Database Updated: Lesson Added!");
+                        pC.style.display = "none";
+                        document.getElementById('vName').value = "";
+                    });
+                }
+            );
+        }
+
+        // Live Fetch
+        db.ref('al_resources').on('value', (snap) => {
+            const grid = document.getElementById('videoGrid');
+            grid.innerHTML = "";
+            snap.forEach((child) => {
+                let data = child.val();
+                grid.innerHTML += `
+                    <div class="col-md-4 mb-4 animate__animated animate__fadeInUp">
+                        <div class="video-card">
+                            <video controls controlsList="nodownload"><source src="${data.url}"></video>
+                            <div class="video-title">${data.title}</div>
+                        </div>
+                    </div>`;
+            });
+        });
+    </script>
+<footer class="mega-footer">
+            <div class="container pb-5 text-center">
+                <img src="SIYENA ACCADEMY LOGO ICON.png">
+                <h3 class="text-warning font-weight-bold mb-4">Siyena Academy</h1>
+                <p class="footer-text mb-4">
+<B>1. The Genesis of Siyena Academy
+In an era defined by rapid technological shifts and the digital revolution, the traditional landscape of education is undergoing a profound transformation. Siyena Academy was founded on a singular, powerful premise: that education should not be confined to the four walls of a classroom, nor should it be limited by the pages of a textbook.</br> 
+
+Established in 2026, Siyena Academy has emerged as a beacon of modern learning in Sri Lanka. We represent the perfect synergy between academic rigor and technological innovation. Our journey began with a mission to empower the next generation of scientists, mathematicians, and digital innovators by providing them with tools that reflect the world they will eventually lead.</br>
+
+2. Our Vision: Beyond the Horizon
+"To cultivate a generation of globally competitive, technologically fluent, and analytically driven leaders."</br>
+
+At Siyena Academy, we don't just prepare students for exams; we prepare them for life. Our vision is to bridge the gap between local curricula and global standards. We envision a future where every Sri Lankan student, regardless of their location, has access to "Ultra-Premium" educational resources that were once reserved only for the elite. We are not just building a tuition center; we are building an ecosystem of excellence.</br>
+
+3. Our Mission: The Digital Blueprint</br>
+Our mission is multifaceted. We strive to:</br>
+
+Demystify Science and Mathematics: By using interactive digital tools, we make complex concepts in Physics, Chemistry, and Algebra intuitive and engaging.</br>
+
+Promote Digital Literacy: Every student at Siyena Academy interacts with a world-class Learning Management System (LMS), preparing them for a future dominated by software and data.</br>
+
+Ensure Data-Driven Success: We believe that "what gets measured, gets improved." Our mission is to provide students and parents with real-time data on performance to ensure continuous growth.</br>
+
+4. The Siyena LMS: An Ultra-Premium Experience</br>
+The heart of Siyena Academy is our custom-built Learning Management System (LMS). Developed with precision by Gisara Sasvidu, this platform is designed to offer a seamless, high-performance experience that rivals global educational platforms.</br>
+
+A. The Real-Time Student Marks Portal</br>
+Gone are the days of waiting weeks for test results. At Siyena Academy, transparency is key. Our portal allows students to view their Unit Test and Term Test results instantly. This immediate feedback loop allows students to identify their weaknesses and rectify them before the next session.</br>
+
+B. Comprehensive Attendance Tracking</br>
+Consistency is the foundation of mastery. Our digital attendance system monitors every student’s presence. Parents receive updates, ensuring a secure and disciplined environment for learning. This data is also used to correlate attendance with performance, providing a holistic view of the student's journey.</br>
+
+C. Financial Transparency & Fees Management
+We believe in a hassle-free administrative experience. Our secure backend allows parents to track monthly class fees, view payment histories, and manage pending dues with total transparency.
+
+5. Specialized Curriculum: From Foundation to Mastery</br>
+Siyena Academy provides a structured academic path for students from Grade 06 to Grade 11 (O/L).</br>
+
+Grade 06 - 07 (The Foundation): We focus on sparking curiosity. At this level, Science is about exploration, and Mathematics is about logic.</br>
+
+Grade 08 (The Transition): This is a critical year. We provide a high-level reporting suite for Grade 08 Mathematics, including detailed performance analysis across various topics like Geometry and Statistics.</br>
+
+Grade 09 - 10 (Skill Building): We intensify the focus on problem-solving and critical thinking, preparing students for the rigors of the O/L syllabus.</br>
+
+Grade 11 (O/L Excellence): Our "Exam Command Center" approach ensures that students are not just studying, but are strategically preparing to secure "A" passes through past paper analysis and time-management training.</br>
+
+6. Our Educational Philosophy: The Three Pillars</br>
+Our teaching methodology is built upon three core pillars:</br>
+
+Conceptual Clarity: We do not encourage rote memorization. We want students to understand the "Why" behind every scientific law and the "How" behind every mathematical formula.</br>
+
+Technological Integration: Whether it is using Firebase for cloud storage of tutorials or using JavaScript-based interactive tools for learning, technology is baked into our DNA.</br>
+
+Student-Centric Feedback: We actively listen to our community. The "Student Feedback" section of our platform is a vital organ that helps us refine our teaching methods every single month.</br>
+
+7. Technical Prowess: Built for the Future</br>
+The Siyena Academy web platform is a testament to modern engineering.</br>
+
+Speed & Efficiency: Optimized for fast loading even on standard connections.</br>
+
+Security: Utilizing Firebase and secure authentication to protect student data.</br>
+
+Responsive Design: Accessible on laptops, tablets, and smartphones, ensuring that the classroom is always in your pocket.</br>
+
+8. Leadership and Development</br>
+Siyena Academy is driven by the technical vision of Gisara Sasvidu, an administrator and developer committed to excellence. By combining pedagogical expertise with full-stack development skills, Gisara has created a platform that is not only functional but also inspirational for young coders and students alike. </br>
+
+9. Join the Siyena Revolution</br>
+Siyena Academy is more than an institution; it is a movement. It is for the dreamers, the thinkers, and the achievers. We invite you to be a part of this journey. </br>Whether you are a student looking to ace your exams or a parent looking for the best digital support for your child, Siyena Academy is your ultimate destination.</br>
+
+"Siyena Academy: Empowering Minds, Digitizing Futures."</br></B> 
+
+<I>Copyright © 2026 Siyena Academy. All Rights Reserved.
+Designed and Developed by Gisara Sasvidu.</I>
+                </p>
+
+</body>
+</html>
